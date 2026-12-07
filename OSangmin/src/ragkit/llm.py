@@ -12,7 +12,7 @@ EMPTY_RESPONSE = "모델 응답을 생성하지 못했습니다. 검색된 근�
 @dataclass(frozen=True)
 class LLMConfig:
     provider: str = "gemini"
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.5-flash-lite"
     api_key: str = ""
     base_url: str = ""
     allow_fallback: bool = True
@@ -62,7 +62,12 @@ def generate_answer(prompt, system_prompt, config):
             parts = content.get("parts") or []
             text = "".join((p or {}).get("text") or "" for p in parts)
             return text if text.strip() else EMPTY_RESPONSE
-        text = genai.Client(api_key=config.api_key).models.generate_content(model=config.model, contents=prompt, config={"system_instruction": system_prompt}).text
+        client = genai.Client(api_key=config.api_key)
+        try:
+            text = client.models.generate_content(model=config.model, contents=prompt, config={"system_instruction": system_prompt}).text
+        finally:
+            if hasattr(client, "close"):
+                client.close()
         return text if text and text.strip() else EMPTY_RESPONSE
     if not config.base_url:
         raise ValueError("LLM_BASE_URL is required for openai_compat")
