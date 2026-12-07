@@ -63,7 +63,8 @@ class BM25Index:
             freq = self.frequencies[i]
             norm = self.k1 * (1 - self.b + self.b * self.lengths[i] / self.avg_length) if self.avg_length else self.k1
             score = sum(self.idf.get(t, 0) * freq[t] * (self.k1 + 1) / (freq[t] + norm) for t in terms if freq[t])
-            results.append({**chunk, 'score': score})
+            if score > 0:
+                results.append({**chunk, 'score': score})
         return sorted(results, key=lambda x: -x['score'])[:top_k]
 
 

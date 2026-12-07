@@ -1,4 +1,3 @@
-import math
 from .hybrid import tokenize_ko
 
 
@@ -29,7 +28,7 @@ class CrossEncoderReranker:
             from sentence_transformers import CrossEncoder
             self._model = CrossEncoder(self.model_name)
         scores = self._model.predict([(query, h.get('section', '') + '\n' + h['text']) for h in hits])
-        return sorted(({**h, 'score': 1 / (1 + math.exp(-max(-700.0, min(700.0, float(s)))))} for h, s in zip(hits, scores)), key=lambda h: -h['score'])[:top_k]
+        return sorted(({**h, 'score': float(s)} for h, s in zip(hits, scores)), key=lambda h: -h['score'])[:top_k]
 
 
 class RerankingRetriever:

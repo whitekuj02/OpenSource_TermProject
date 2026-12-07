@@ -6,6 +6,9 @@ from urllib import request, parse, error
 from .config import load_env
 
 
+EMPTY_RESPONSE = "모델 응답을 생성하지 못했습니다. 검색된 근거를 확인해 주세요."
+
+
 @dataclass(frozen=True)
 class LLMConfig:
     provider: str = "gemini"
@@ -50,10 +53,17 @@ def generate_answer(prompt, system_prompt, config):
         try:
             from google import genai
         except ImportError:
-            url = "https://generativelanguage.googleapis.com/v1beta/models/" + parse.quote(config.model, safe="") + ":generateContent?" + parse.urlencode({"key": config.api_key})
-            data = _post(url, {"system_instruction": {"parts": [{"text": system_prompt}]}, "contents": [{"parts": [{"text": prompt}]}]})
-            return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
-        return genai.Client(api_key=config.api_key).models.generate_content(model=config.model, contents=prompt, config={"system_instruction": system_prompt}).text
+            url = "https://generativelanguage.googleapis.com/v1beta/models/" + parse.quote(config.model, safe="") + ":generateContent"
+            data = _post(url, {"system_instruction": {"parts": [{"text": system_prompt}]}, "contents": [{"parts": [{"text": prompt}]}]},
+                         {"Content-Type": "application/json", "x-goog-api-key": config.api_key})
+            candidates = data.get("candidates") or []
+            candidate = (candidates[0] or {}) if candidates else {}
+            content = candidate.get("content") or {}
+            parts = content.get("parts") or []
+            text = "".join((p or {}).get("text") or "" for p in parts)
+            return text if text.strip() else EMPTY_RESPONSE
+        text = genai.Client(api_key=config.api_key).models.generate_content(model=config.model, contents=prompt, config={"system_instruction": system_prompt}).text
+        return text if text and text.strip() else EMPTY_RESPONSE
     if not config.base_url:
         raise ValueError("LLM_BASE_URL is required for openai_compat")
     headers = {"Authorization": "Bearer " + config.api_key} if config.api_key else {}

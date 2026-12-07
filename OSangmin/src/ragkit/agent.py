@@ -1,6 +1,7 @@
 ﻿"""Deterministic tool routing for portfolio questions."""
 from .pipeline import RAGPipeline
-from .guardrails import check_input_safety
+from .llm import LLMConfig
+from .guardrails import check_input_safety, verify_citations, REFUSAL
 from .documents import CANDIDATES
 
 
@@ -29,7 +30,19 @@ class PortfolioAgent:
         return list(projects.values())
 
     def run(self, question, candidate=None, search_only=False):
-        safe, _ = check_input_safety(question)
+        candidate = None if candidate in (None, "", "all") else candidate
+        safe, reason = check_input_safety(question)
+        if not safe:
+            config = self.llm_config or LLMConfig.from_env()
+            return {"question": question, "candidate": candidate, "answer": REFUSAL,
+                    "abstained": True, "abstain_reason": reason,
+                    "tool_trace": [{"tool": "input_guard", "blocked": True, "reason": reason}],
+                    "citations": [], "contexts": [], "search_only": search_only,
+                    "top_k": 5, "prompt": "", "mode": "search_only" if search_only else "answer",
+                    "latency_ms": 0.0,
+                    "provider": "openai_compat" if config.base_url and config.provider != "mock" else config.provider,
+                    "model": config.model,
+                    "citation_check": verify_citations(REFUSAL, 0)}
         trace = []
         hits = []
         projects = []
