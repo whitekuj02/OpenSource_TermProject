@@ -117,3 +117,16 @@ python -m pytest -v
 - **v2**: `KURE-v1` 밀집 임베딩 + `kiwipiepy`/`rank_bm25` 하이브리드 검색(RRF)
 - **v3**: 리랭커(`bge-reranker-v2-m3-ko`) 적용 및 정확도·지연 트레이드오프 측정
 - **v4**: 가드레일(근거 인용 강제·답 없음 거절) + 작은 에이전트 + 로컬 LLM(RTX 4070) vs Gemini API 비교 + Mac mini 배포
+
+## v1: 질의응답 실행
+
+`.env.example`을 참고해 `.env`에서 `LLM_PROVIDER`, `LLM_MODEL`, `GEMINI_API_KEY`, `LLM_BASE_URL`을 설정합니다. 환경 변수가 `.env`보다 우선합니다. 키가 없는 Gemini 또는 `mock`은 검색 근거를 그대로 반환합니다. OpenAI 호환 서버는 `LLM_PROVIDER=openai_compat`과 `/v1`까지 포함한 `LLM_BASE_URL`을 설정합니다. 로컬 서버는 키 없이도 사용할 수 있습니다. Gemini의 키 필수 동작은 `LLM_ALLOW_FALLBACK=false`로 설정합니다.
+
+```bash
+python scripts/ask.py "한서진의 RAG 경험은?" --candidate han_seojin --top-k 5 --provider mock
+python scripts/ask.py "이도윤의 프로젝트는?" --search-only
+uvicorn app.api:app --reload
+streamlit run app/ui.py
+```
+
+FastAPI, Streamlit, LangGraph 및 Gemini SDK는 선택 의존성입니다 (`requirements-full.txt` 참고). SDK 없이도 Gemini REST 호출을 지원하며, LangGraph가 없으면 같은 단계를 순차 실행합니다. API와 UI를 실행하려면 각각 FastAPI/uvicorn과 Streamlit이 필요합니다. 인덱스가 없으면 처음 실행할 때 `data/docs`에서 TF-IDF 인덱스를 생성합니다. 검색 점수는 관련성의 보장이 아니므로 근거를 확인하세요.
