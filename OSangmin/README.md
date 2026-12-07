@@ -75,16 +75,28 @@ OSangmin/
 
 ---
 
-## 4. 설치 및 실행 방법
+## 4. 사용 패키지 버전 및 설치·실행 방법
 
-### 1) 환경 설정
-- Python 3.11+
+### 1) 검증 환경 및 주요 패키지 버전
+| 패키지 | 검증 버전 (또는 요구 범위) | 용도 | 라이선스 |
+|---|---|---|---|
+| Python | `3.11.9` (`>=3.11`) | 런타임 | PSF |
+| `numpy` | `2.2.6` (`>=1.24,<3`) | TF-IDF·코사인 유사도 벡터 검색 | BSD-3-Clause |
+| `fastapi` | `0.124.0` (`>=0.115,<1`) | REST API 백엔드 (`app/api.py`) | MIT |
+| `uvicorn` | `0.38.0` (`>=0.30,<1`) | ASGI 서버 | BSD-3-Clause |
+| `google-genai` | `1.54.0` (`>=1.0,<2`) | Gemini API (`gemini-3.5-flash-lite`) 연동 | Apache-2.0 |
+| `streamlit` | `>=1.38,<2` (선택) | 웹 채팅 UI (`app/ui.py`) | Apache-2.0 |
+| `sentence-transformers` | `>=3,<6` (선택) | 밀집 임베딩(`KURE-v1`) · CrossEncoder 리랭커 | Apache-2.0 |
+| `kiwipiepy` / `rank-bm25` | `>=0.18` / `>=0.2.2` (선택) | 한국어 형태소 분석 · BM25 (미설치 시 자체 폴백) | LGPL-3.0 / Apache-2.0 |
+| `langchain` / `langgraph` | `>=0.3` / `>=0.2` (선택) | 워크플로우 그래프 실행 (미설치 시 자체 폴백) | MIT |
+
+### 2) 설치 및 환경 설정
 - 최소 실행(검색·평가·테스트): `pip install -r requirements.txt`
 - 웹 UI·밀집 임베딩 포함 전체 실행: `pip install -r requirements-full.txt`
 - `.env` 설정 (실제 Gemini API 사용 시):
 ```bash
 cp .env.example .env
-# .env 파일에 GEMINI_API_KEY 입력 (미입력 시 검색만 모드 / mock으로 안전 동작)
+# .env 파일에 GEMINI_API_KEY 입력 (미입력 시 검색만 모드 / mock으로 안전 동작, .env는 .gitignore 제외)
 ```
 
 ### 2) 인덱스 생성 및 CLI 실행
@@ -117,7 +129,14 @@ python -m pytest -v                # 전체 18개 단위 테스트 실행
 
 ---
 
-## 5. 단계별 정량 평가 결과 (`data/eval/questions.csv`, 30문항)
+## 5. 데모 및 단계별 정량 평가 결과 (`data/eval/questions.csv`, 30문항)
+
+### 실제 Gemini API Q&A · 가드레일 · 에이전트 실행 예시
+![실제 Gemini Q&A 및 가드레일 실행 예시](docs/demo_qa_example.png)
+
+### 단계별 검색기 정량 평가 비교 차트
+![검색기 단계별 평가 비교](docs/eval_comparison.png)
+
 - 평가셋: 답변 가능 25문항(`fact` 8, `numeric` 6, `project` 6, `multi_hop` 5) + 답변 불가 5문항(`unanswerable`)
 - 판정 기준: `evidence_or_keywords` (원문 근거 구절 포함 또는 지정 문서 내 핵심 키워드 과반 포함)
 
@@ -138,7 +157,9 @@ python -m pytest -v                # 전체 18개 단위 테스트 실행
 
 ---
 
-## 6. 참고 자료
+## 6. 라이선스 및 참고 자료
+- **코드 라이선스**: [MIT License](LICENSE) (오픈소스 자유 이용·수정 가능)
+- **데모 데이터 라이선스**: `lee_doyoon`은 NVIDIA `Nemotron-Personas-Korea`(CC BY 4.0) 가공, `han_seojin`은 프로젝트용 신규 가상 작성
 - Anthropic, *Contextual Retrieval* (2024) — BM25 + 벡터 하이브리드 및 RRF 설계 참고
 - Anthropic, *Building Effective Agents* (2024) — 단순 워크플로우 우선, 최소 도구 에이전트 설계 참고
 - NVIDIA `Nemotron-Personas-Korea` (CC BY 4.0) — 가상 지원자 A(`lee_doyoon`) 가공 원천
