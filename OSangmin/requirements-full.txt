@@ -1,0 +1,11 @@
+-r requirements.txt
+sentence-transformers>=3,<6
+kiwipiepy
+rank-bm25
+fastapi
+uvicorn
+streamlit
+langchain
+langgraph
+google-genai
+python-dotenv
