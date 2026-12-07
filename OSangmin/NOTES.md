@@ -1,27 +1,29 @@
 # 실험 및 설계 기록 (`NOTES.md`)
 
-## v0 (2026-12-07): 검색만 모드 + 골든셋 30문항 기준선
+## v0 (2026-12-07): 검색만 모드 + 30문항 골든셋 기준선
+- **Markdown 전용 입력**: 한국어 PDF 파싱 깨짐·표 손실 위험을 줄이고 평가·개선 사이클에 집중하기 위해 `.md` 문서만 사용.
+- **2인물 가상 데이터(A+B, 총 14문서)**: `lee_doyoon`(NVIDIA Nemotron-Personas-Korea CC BY 4.0 가공)과 `han_seojin`(신규 가상 작성)으로 인물 필터링 및 비교 실험 구성. `SOURCE.md`는 인덱싱 제외.
+- **첫 개선(헤더-only 청크 제거)**: 초기 84청크에서 제목 1줄짜리 청크 6개가 L2 정규화 점수를 가로채던 문제를 수정(84 → 78청크) → 인물 필터 적용 기준 `hit@1 0.120 → 0.560`, `MRR@5 0.250 → 0.645`, `unanswerable top1 0.2844 → 0.1385`.
 
-### 1. 주요 설계 결정
-- **Markdown 전용 입력**: 한국어 PDF 파싱 깨짐·표 손실 위험을 줄이고, 일정(마감 12/11) 내 평가·개선 사이클에 집중하기 위해 `.md` 문서만 사용.
-- **2인물 가상 데이터(A+B, 총 14문서)**: `lee_doyoon`(NVIDIA Nemotron-Personas-Korea CC BY 4.0 가공)과 `han_seojin`(신규 가상 작성)을 함께 구성해 `candidate` 메타데이터 필터링 효과를 정량 비교할 수 있게 함. `SOURCE.md`는 출처 표기 전용으로 인덱싱에서 제외.
-- **근거 문장 기반 평가**: chunk ID 고정이 아니라 원문 근거 구절(`evidence`) 또는 문서 일치 + 핵심 키워드 과반 포함으로 판정해, 청크 크기·분할 로직이 바뀌어도 동일한 30문항 골든셋을 재사용할 수 있게 설계.
-- **오프라인 TF-IDF 폴백 포함**: 외부 모델 다운로드나 API 키가 없는 채점/테스트 환경에서도 `build_index.py`, `search.py`, `eval_retrieval.py`가 즉시 실행되도록 `TfidfEmbedder`(단어 + 문자 2~4gram)를 기본 백엔드로 제공.
+## v1 (2026-12-07): Gemini API + FastAPI + Streamlit
+- `.env`로 `LLM_PROVIDER`(`gemini` / `openai_compat` / `mock`), `LLM_MODEL`, `LLM_BASE_URL`을 분리해 Gemini API와 향후 로컬 GPU(Ollama/vLLM) 모델을 코드 수정 없이 교체 가능하게 구현.
+- `google-genai` SDK 및 표준 라이브러리 `urllib.request` REST 폴백을 모두 지원하며, `search_only=True` 모드로 API 키 없이도 근거 검색 동작을 보장.
+- `app/api.py`(FastAPI)와 `app/ui.py`(Streamlit) 분리 구현 및 단위 테스트 4건 통과.
 
-### 2. v0 첫 개선: 헤더-only 청크 제거
-- **문제 발견**: 초기 청킹(청크 84개)에서 `# 이력서 — 한서진 (가상 인물)`처럼 본문 없이 제목 1줄만 들어간 청크 6개가 생성되어, TF-IDF L2 정규화 시 짧은 길이 때문에 상위 검색 순위를 가로채는 현상이 발생 (`hit@1 = 0.120`, `MRR = 0.246`).
-- **개선 조치**: `src/ragkit/chunking.py`에서 헤더 줄 외에 실제 본문이 없는 섹션은 단독 청크로 생성하지 않도록 수정 (청크 수 84 → 78개).
+## v2 · v3 (2026-12-07): BM25 + 벡터 하이브리드(RRF) vs 리랭커 비교
+- `src/ragkit/hybrid.py`: 한국어 조사 제거 토크나이저(`kiwipiepy` 자동 연동 + 경량 폴백), Okapi BM25(`k1=1.5, b=0.75`), RRF(`k=60`) 직접 구현.
+- `src/ragkit/rerank.py`: 경량 `LexicalOverlapReranker`와 지연 로딩 `CrossEncoderReranker`(`dragonkue/bge-reranker-v2-m3-ko`) 구현.
+- **정량 비교 결과 (`scripts/eval_compare.py`, 인물 필터 적용)**:
+  - `v0_vector`: `hit@1 0.560`, `hit@3 0.720`, `hit@5 0.800`, `MRR@5 0.645`, `0.30ms`
+  - `v2_bm25`: `hit@1 0.640`, `hit@3 0.720`, `hit@5 0.800`, `MRR@5 0.689`, `0.13ms`
+  - **`v2_hybrid_rrf`**: `hit@1 0.600`, **`hit@3 0.760`**, `hit@5 0.800`, `MRR@5 0.681`, `0.45ms` → **기본 검색기로 채택**
+  - `v3_hybrid_rerank`(경량 어휘 리랭커): `hit@1 0.360`, `hit@3 0.640`, `MRR@5 0.503`, `1.55ms` → **기각** (IDF 없는 단순 단어 겹침이 RRF 순위를 훼손하고 지연만 3.5배 증가; 실제 CrossEncoder는 선택 옵션으로 분리).
 
-### 3. v0 평가 수치 비교 (`data/eval/questions.csv`, 30문항)
-| 버전 | 판정 기준 | 필터 | hit@1 | hit@3 | hit@5 | MRR@5 | 답 없음 top1 평균 |
-|---|---|---|---:|---:|---:|---:|---:|
-| v0-init (84청크) | evidence_or_keywords | 미적용 | 0.120 | 0.160 | 0.640 | 0.246 | 0.2887 |
-| v0-init (84청크) | evidence_or_keywords | 적용 | 0.120 | 0.160 | 0.640 | 0.250 | 0.2844 |
-| **v0 (78청크)** | **evidence_or_keywords** | **미적용** | **0.480** | **0.680** | **0.800** | **0.601** | **0.1658** |
-| **v0 (78청크)** | **evidence_or_keywords** | **적용** | **0.560** | **0.720** | **0.800** | **0.645** | **0.1385** |
-| **v0 (78청크)** | **evidence_exact** | **적용** | **0.480** | **0.680** | **0.760** | **0.585** | **0.1385** |
-
-### 4. 관찰 및 다음 단계 과제
-- 헤더-only 청크 제거만으로 `hit@1`이 **+44.0%p**(`0.120 → 0.560`), `MRR@5`가 **+0.395**(`0.250 → 0.645`) 개선되었고, `unanswerable` 문항의 평균 최고 유사도도 `0.2844 → 0.1385`로 낮아져 거절 임계값 분리에 유리해짐.
-- `candidate` 메타데이터 필터링 적용 시 `hit@1`이 `0.480 → 0.560`(+8.0%p), `project` 유형 `hit@1`이 `0.333 → 0.500`으로 향상됨.
-- 단일 문서 질문(`fact`, `numeric`, `project` 20문항)은 `hit@5 = 1.000`에 도달했으나, `multi_hop` 5문항은 `0.000`으로 어휘 기반 단일 검색의 한계가 명확함 → v1~v4에서 밀집 임베딩(`KURE-v1`), BM25+벡터 하이브리드(RRF), 리랭커, 멀티쿼리/에이전트로 개선 예정.
+## v4 (2026-12-07): 가드레일 + 작은 에이전트 + 오류 분석
+- **가드레일(`src/ragkit/guardrails.py`)**: 프롬프트 인젝션 차단, `should_abstain` 사전 거절, `[번호]` 인용 강제 시스템 프롬프트 및 `verify_citations` 검증 추가.
+- **작은 에이전트(`src/ragkit/agent.py`)**: `search_portfolio`, `compare_candidates`, `list_projects` 3개 도구 라우팅 + `tool_trace` 기록 + `POST /agent` API 연동.
+- **오류 분석(`scripts/error_analysis.py`)**:
+  - `v2_hybrid_rrf` 실패 5건은 전부 `multi_hop`(`q21~q25`) 인물 비교 질문. 단일 문서 20문항은 `hit@5 = 1.000`.
+  - `PortfolioAgent` 적용 시 `q21~q24` 4건에서 `compare_candidates`가 자동 선택되어 양쪽 지원자 근거를 3건씩 균형 회수 (`q25`는 "각각" 단독 패턴이라 미트리거 — 향후 라우터 확장 포인트).
+  - 가드레일 사전 거절: 오거절률(FP) `0.0%` (0/25), 답 없음 사전 거절률(TP) `20.0%` (1/5).
+- **전체 단위 테스트**: `v0~v4` 총 18개 테스트 함수 전부 PASS.

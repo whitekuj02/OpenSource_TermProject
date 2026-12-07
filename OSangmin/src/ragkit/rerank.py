@@ -13,7 +13,7 @@ class LexicalOverlapReranker:
             overlap = len(terms & body) / len(terms) if terms else 0
             header = len(terms & section) / len(terms) if terms else 0
             prior = hit['score'] / max_score if max_score > 0 else 0
-            results.append({**hit, 'score': 0.70 * prior + 0.15 * overlap + 0.15 * header})
+            results.append({**hit, 'score': 0.50 * prior + 0.30 * overlap + 0.20 * header})
         return sorted(results, key=lambda h: -h['score'])[:top_k]
 
 

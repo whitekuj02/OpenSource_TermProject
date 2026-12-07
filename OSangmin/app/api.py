@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from ragkit.indexing import load_or_build_index
 from ragkit.llm import LLMConfig
 from ragkit.pipeline import RAGPipeline
+from ragkit.agent import PortfolioAgent
 from ragkit.hybrid import BM25Index, HybridRetriever
 from ragkit.rerank import LexicalOverlapReranker, RerankingRetriever
 
@@ -50,11 +51,17 @@ def candidates():
 
 
 def search(body):
-    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, True)["contexts"]
+    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, True, vector_index=get_pipeline().index)["contexts"]
 
 
 def ask(body):
-    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, body.search_only)
+    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, body.search_only, vector_index=get_pipeline().index)
+
+
+def agent(body):
+    base = get_pipeline()
+    hybrid = get_mode_pipeline("hybrid").index
+    return PortfolioAgent(base.index, hybrid, base.config).run(body.question, body.candidate, body.search_only)
 
 
 try:
@@ -68,7 +75,12 @@ except ImportError:
         question: str
         candidate: str = "all"
         top_k: int = 5
-        retriever_mode: str = 'hybrid_rerank'
+        retriever_mode: str = 'hybrid'
+    @dataclass
+    class AgentRequest:
+        question: str
+        candidate: str = "all"
+        search_only: bool = False
     @dataclass
     class AskRequest(SearchRequest):
         search_only: bool = False
@@ -77,8 +89,12 @@ else:
         question: str = Field(min_length=1)
         candidate: Literal["lee_doyoon", "han_seojin", "all"] = "all"
         top_k: int = Field(default=5, ge=1, le=100)
-        retriever_mode: Literal['vector', 'bm25', 'hybrid', 'hybrid_rerank'] = 'hybrid_rerank'
+        retriever_mode: Literal['vector', 'bm25', 'hybrid', 'hybrid_rerank'] = 'hybrid'
     class AskRequest(SearchRequest):
+        search_only: bool = False
+    class AgentRequest(BaseModel):
+        question: str
+        candidate: Literal["lee_doyoon", "han_seojin", "all"] = "all"
         search_only: bool = False
 
     app = FastAPI(title="Portfolio RAG API")
@@ -91,6 +107,8 @@ else:
     app.get("/candidates")(candidates)
     app.post("/search")(search)
     app.post("/ask")(ask)
+    agent.__annotations__["body"] = AgentRequest
+    app.post("/agent")(agent)
     # Annotate request bodies before FastAPI inspects the endpoints.
 
 
