@@ -1,4 +1,4 @@
-﻿"""FastAPI endpoints; core functions are also callable without FastAPI."""
+"""FastAPI endpoints; core functions are also callable without FastAPI."""
 import sys
 from pathlib import Path
 from dataclasses import dataclass
@@ -7,8 +7,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from ragkit.indexing import load_or_build_index
 from ragkit.llm import LLMConfig
 from ragkit.pipeline import RAGPipeline
+from ragkit.hybrid import BM25Index, HybridRetriever
+from ragkit.rerank import LexicalOverlapReranker, RerankingRetriever
 
 _pipeline = None
+_mode_pipelines = {}
 
 
 def get_pipeline():
@@ -17,6 +20,24 @@ def get_pipeline():
         _pipeline = RAGPipeline(load_or_build_index())
     return _pipeline
 
+
+def get_mode_pipeline(mode):
+    base = get_pipeline()
+    if mode == "vector":
+        return base
+    if mode not in ("bm25", "hybrid", "hybrid_rerank"):
+        raise ValueError(f"Unknown retriever mode: {mode}")
+    cached = _mode_pipelines.get(mode)
+    if cached is None or cached[0] is not base:
+        bm25 = BM25Index(base.index.chunks)
+        retriever = bm25
+        if mode in ("hybrid", "hybrid_rerank"):
+            retriever = HybridRetriever(base.index, bm25)
+        if mode == "hybrid_rerank":
+            retriever = RerankingRetriever(retriever, LexicalOverlapReranker())
+        cached = (base, RAGPipeline(retriever, base.config))
+        _mode_pipelines[mode] = cached
+    return cached[1]
 
 def health():
     pipeline = get_pipeline()
@@ -29,11 +50,11 @@ def candidates():
 
 
 def search(body):
-    return get_pipeline().run(body.question, body.candidate, body.top_k, True)["contexts"]
+    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, True)["contexts"]
 
 
 def ask(body):
-    return get_pipeline().run(body.question, body.candidate, body.top_k, body.search_only)
+    return get_mode_pipeline(body.retriever_mode).run(body.question, body.candidate, body.top_k, body.search_only)
 
 
 try:
@@ -47,6 +68,7 @@ except ImportError:
         question: str
         candidate: str = "all"
         top_k: int = 5
+        retriever_mode: str = 'hybrid_rerank'
     @dataclass
     class AskRequest(SearchRequest):
         search_only: bool = False
@@ -55,6 +77,7 @@ else:
         question: str = Field(min_length=1)
         candidate: Literal["lee_doyoon", "han_seojin", "all"] = "all"
         top_k: int = Field(default=5, ge=1, le=100)
+        retriever_mode: Literal['vector', 'bm25', 'hybrid', 'hybrid_rerank'] = 'hybrid_rerank'
     class AskRequest(SearchRequest):
         search_only: bool = False
 
