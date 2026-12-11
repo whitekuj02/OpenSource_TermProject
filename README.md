@@ -24,4 +24,12 @@
 - 3도구 에이전트
 - Gemini API·FastAPI·Streamlit 연동을 단계적으로 구현·검증한 RAG 애플리케이션
 
-[프로젝트 상세 설명](OSangmin/README.md)
+[프로젝트 상세 설명](./OSangmin/README.md)
+
+### ParkJuho - KnowledgeGPT
+
+- PDF·DOCX·TXT 문서를 업로드해 질문할 수 있는 Streamlit 웹 앱
+- 문서에서 텍스트를 추출하고 청크로 나눈 뒤 FAISS로 관련 내용 검색
+- LLM이 검색한 내용을 바탕으로 답변을 생성하고 참고 출처를 함께 표시
+
+[프로젝트 상세 설명](./ParkJuho/README.md)
