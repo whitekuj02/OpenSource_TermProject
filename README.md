@@ -13,6 +13,7 @@
 - Python과 psutil 기반 시스템 자원 모니터링 프로그램
 - CPU, RAM, 디스크, 프로세스 모니터링
 - 임계치 경고, CSV 로깅, Linux /proc 파싱
+
 [프로젝트 상세 설명](./ParkByeongmin/README.md)
 
 ### OSangmin — 가상 지원자 포트폴리오·이력서 Q&A RAG 챗봇
@@ -22,4 +23,5 @@
 - 가드레일(근거 인용·답 없음 거절)
 - 3도구 에이전트
 - Gemini API·FastAPI·Streamlit 연동을 단계적으로 구현·검증한 RAG 애플리케이션
-([프로젝트 상세 설명](OSangmin/README.md))
+
+[프로젝트 상세 설명](OSangmin/README.md)
