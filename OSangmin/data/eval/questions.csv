@@ -1,0 +1,31 @@
+id,candidate,question,answer,keywords,source_doc,evidence,type
+q01,lee_doyoon,이도윤의 전공과 학점은?,"정보통신공학과, 3.71 / 4.5",정보통신공학과;3.71,lee_doyoon/resume.md,정보통신공학과 | 학점 3.71 / 4.5,fact
+q02,lee_doyoon,이도윤의 군 복무 보직과 기간은?,"육군 정보통신병, 2022.05~2023.11",정보통신병;2022.05,lee_doyoon/resume.md,육군 정보통신병 만기 전역 (2022.05 ~ 2023.11),fact
+q03,lee_doyoon,이도윤의 인턴 점검표 보고 지연은 어떻게 바뀌었나?,9일에서 0.5일,이상 보고 지연;평균 9일;평균 0.5일,lee_doyoon/projects/p3_점검표디지털화.md,이상 보고 지연 | 평균 9일 | 평균 0.5일,numeric
+q04,lee_doyoon,이도윤의 산책로 서비스 방문자 수는?,3개월간 약 420명,방문자;420명,lee_doyoon/projects/p1_산책로안내.md,3개월간 방문자 약 420명(학과 커뮤니티 공유),numeric
+q05,lee_doyoon,이도윤의 패킷 도구 대용량 파일 처리 시간은?,38초에서 21초,200MB;38초;21초,lee_doyoon/projects/p2_패킷분석도구.md,"200MB 파일도 처리, 처리 시간 38초 → 21초",numeric
+q06,lee_doyoon,이도윤이 민원 대기시간 예측에 쓴 모델은?,LightGBM 회귀 모델,회귀 모델;LightGBM;대기시간,lee_doyoon/projects/p4_민원대기시간.md,회귀 모델(LightGBM)로 30분 단위 대기시간 예측,project
+q07,lee_doyoon,이도윤이 산책로 지도 구현에 사용한 라이브러리는?,Leaflet.js,지도;Leaflet.js,lee_doyoon/projects/p1_산책로안내.md,지도 | Leaflet.js ,project
+q08,lee_doyoon,이도윤의 패킷 분석 도구는 무엇을 탐지했나?,"3-way handshake, 재전송, RST 패킷",Scapy;handshake;재전송;RST,lee_doyoon/projects/p2_패킷분석도구.md,"3-way handshake, 재전송, RST 패킷을 탐지",project
+q09,lee_doyoon,이도윤은 스터디에서 실력 차이를 어떻게 해결했나?,기본 과제와 심화 과제를 나눔,기본 과제;심화 과제,lee_doyoon/cover_letter.md,실습마다 기본 과제와 심화 과제를 나눴습니다,fact
+q10,lee_doyoon,이도윤의 딥러닝과 LLM 자기평가는?,"경험 없음, 학습 예정",딥러닝;LLM;경험 없음,lee_doyoon/skills_timeline.md,딥러닝·LLM | 경험 없음 | 학습 예정,fact
+q11,han_seojin,한서진의 전공과 학점은?,"컴퓨터공학과, 데이터사이언스 부전공, 3.92 / 4.5",컴퓨터공학과;데이터사이언스;3.92,han_seojin/resume.md,컴퓨터공학과 (부전공: 데이터사이언스) | 학점 3.92 / 4.5,fact
+q12,han_seojin,한서진의 인턴 회사와 직무는?,리브로웨이브 백엔드 인턴,리브로웨이브;백엔드 인턴,han_seojin/resume.md,백엔드 인턴 | FastAPI 기반 과제 제출 API,fact
+q13,han_seojin,한서진 강의 챗봇의 Hit@3은 얼마나 개선됐나?,0.56에서 0.72,Hit@3;0.56;0.72,han_seojin/projects/p1_강의QA챗봇.md,Hit@3 0.56 → 0.72 (25문항),numeric
+q14,han_seojin,한서진 불량 분류의 전체 mAP@0.5는?,0.84,mAP@0.5;0.84,han_seojin/projects/p3_불량분류.md,mAP@0.5 (전체) | 0.84,numeric
+q15,han_seojin,한서진 카페 매출 분석의 POS 데이터는 몇 건인가?,"약 41,000건","POS;41,000;PostgreSQL",han_seojin/projects/p2_매출대시보드.md,"POS 데이터 약 41,000건을 PostgreSQL에 적재",numeric
+q16,han_seojin,한서진 사내 문서 검색에서 벡터 검색에 무엇을 결합했나?,Kiwi 형태소 분석을 적용한 BM25와 RRF,BM25;Kiwi;하이브리드;RRF,han_seojin/projects/p4_사내검색개선.md,벡터 검색에 BM25(형태소 분석기 Kiwi)를 더한,project
+q17,han_seojin,한서진 강의 Q&A 챗봇의 벡터 검색 도구는?,FAISS,OpenAI;FAISS;검색,han_seojin/projects/p1_강의QA챗봇.md,OpenAI 임베딩 + FAISS로 검색,project
+q18,han_seojin,한서진 불량 분류의 CPU 추론에 사용한 변환 형식은?,ONNX,ONNX;CPU;추론,han_seojin/projects/p3_불량분류.md,ONNX로 변환해 CPU 추론 속도 측정,project
+q19,han_seojin,한서진의 Kubernetes 기술 수준은?,경험 없음,Kubernetes;경험 없음,han_seojin/skills_timeline.md,Kubernetes | 경험 없음 |,fact
+q20,han_seojin,한서진이 협업 충돌을 줄이려고 제안한 규칙은?,PR 템플릿과 리뷰어 1명 승인 후 병합,PR 템플릿;리뷰어;승인,han_seojin/cover_letter.md,PR 템플릿과 리뷰 규칙(리뷰어 1명 승인 후 병합),fact
+q21,both,두 사람의 인턴 프로젝트에서 각각 무엇을 개선했나?,"이도윤은 점검표와 이상 보고, 한서진은 사내 문서 검색을 개선했다.",점검 항목;웹 양식;메일 알림,lee_doyoon/projects/p3_점검표디지털화.md,점검 항목 38개를 웹 양식으로 옮기고,multi_hop
+q22,both,두 사람이 해커톤에서 해결한 문제는 각각 무엇인가?,"이도윤은 민원 대기시간 예측, 한서진은 강의자료 질문 응답을 다뤘다.",대기 인원;예상 대기시간;웹,lee_doyoon/projects/p4_민원대기시간.md,방문 시점별 예상 대기시간을 알려주는 웹,multi_hop
+q23,both,두 사람 중 검색 품질을 수치로 평가한 사람의 사례는?,한서진의 강의 Q&A 챗봇과 사내 검색 개선에서 Hit@k를 측정했다.,Hit@5;MRR;0.81,han_seojin/projects/p4_사내검색개선.md,+ 수정일 가중치 | 0.81 | 0.64,multi_hop
+q24,both,이도윤과 한서진 프로젝트에서 각각 사용한 데이터베이스는?,"점검표는 SQLite, 카페 매출 분석은 PostgreSQL을 사용했다.",SQLite;월간 요약표,lee_doyoon/projects/p3_점검표디지털화.md,입력 데이터를 SQLite에 저장하고 월간 요약표 자동 생성,multi_hop
+q25,both,이도윤 대기시간 예측과 한서진 불량 분류의 모델은 각각 무엇인가?,"이도윤은 LightGBM, 한서진은 YOLOv8n을 사용했다.",YOLOv8n;학습;평가,han_seojin/projects/p3_불량분류.md,"YOLOv8n 학습, 학습·평가 스크립트 자동화",multi_hop
+q26,lee_doyoon,이도윤이 AWS Lambda로 운영한 서비스의 처리량은?,문서에 없음,,,,unanswerable
+q27,lee_doyoon,이도윤의 블록체인 스마트 계약 개발 경력은?,문서에 없음,,,,unanswerable
+q28,han_seojin,한서진이 Apache Kafka로 구축한 스트리밍 처리량은?,문서에 없음,,,,unanswerable
+q29,han_seojin,한서진의 iOS Swift 앱 출시 경험은?,문서에 없음,,,,unanswerable
+q30,both,두 사람이 공동 개발한 로봇 제어 프로젝트는?,문서에 없음,,,,unanswerable
